@@ -1,21 +1,29 @@
-import React from 'react'
-import {PricingTable} from '@clerk/clerk-react'
+import React from "react";
+import { PricingTable } from "@clerk/clerk-react";
 
 const Plan = () => {
   return (
-    <div className='max-w-2xl mx-auto z-20 my-30'>
-
-      <div className='text-center'>
-        <h2 className='text-slate-700 text-[42px] font-semibold'>Choose Your Plan</h2>
-        <p className='text-gray-500 max-w-lg mx-auto'>Start for free and scale up as you grow. Find the perfect plan for your content creation needs.</p>
+    <div className="max-w-6xl mx-auto px-6 py-20 relative z-20">
+      {/* Heading Section */}
+      <div className="text-center mb-14">
+        <h2 className="text-slate-800 text-4xl sm:text-[42px] font-bold tracking-tight">
+          Choose Your Perfect Plan
+        </h2>
+        <p className="text-gray-600 mt-4 max-w-2xl mx-auto text-lg sm:text-xl leading-relaxed">
+          Start for free, explore all the creative tools, and upgrade only when
+          you're ready to take your projects to the next level.
+        </p>
       </div>
 
-      <div className='mt-14 max-sm:mx-8'>
+      {/* Pricing Table - Integrated Look */}
+      <div className="bg-gradient-to-br from-white/70 via-white/50 to-transparent backdrop-blur-md rounded-3xl border border-white/40 shadow-xl p-8 sm:p-12">
         <PricingTable />
       </div>
 
+      {/* Decorative Glow */}
+      <div className="absolute top-0 right-0 w-60 h-60 bg-primary/20 blur-[100px] rounded-full pointer-events-none" />
     </div>
-  )
-}
+  );
+};
 
-export default Plan
+export default Plan;

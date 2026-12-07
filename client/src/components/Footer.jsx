@@ -1,43 +1,87 @@
-import React from 'react'
-import { assets } from '../assets/assets'
+import React from "react";
+import { assets } from "../assets/assets";
 
 const Footer = () => {
   return (
-    <footer className="px-6 md:px-16 lg:px-24 xl:px-32 pt-8 w-full text-gray-500 mt-20">
-    <div className="flex flex-col md:flex-row justify-between w-full gap-10 border-b border-gray-500/30 pb-6">
-        <div className="md:max-w-96">
-            <img className="h-9" src={assets.logo} alt="logo"/>
-            <p className="mt-6 text-sm">
-                Experience the power of AI with MindPrompt AI. <br />Transform your content creation with our suite of premium AI tools. Write articles, generate images, and enhance your workflow.
-            </p>
+    <footer className="relative px-6 md:px-16 lg:px-24 xl:px-32 pt-12 w-full text-gray-500 mt-20 bg-gradient-to-b from-white via-indigo-50/30 to-purple-50/20">
+      {/* Decorative Blobs */}
+      <div className="absolute top-0 left-0 w-56 h-56 bg-primary/10 rounded-full blur-3xl -z-10" />
+      <div className="absolute bottom-10 right-10 w-48 h-48 bg-pink-300/10 rounded-full blur-3xl -z-10" />
+      {/* Main Footer Content */}
+      <div className="flex flex-col md:flex-row justify-between w-full gap-10 border-b border-gray-300/30 pb-10">
+        {/* Logo & Description */}
+        <div className="md:max-w-sm">
+          <img className="h-10" src={assets.logo} alt="logo" />
+          <p className="mt-6 text-sm leading-relaxed">
+            Unlock your creative potential with{" "}
+            <span className="text-primary font-semibold">MindPromptAI</span>.
+            From generating articles to crafting stunning visuals, our AI tools
+            are built to help you create, innovate, and scale — faster and
+            smarter.
+          </p>
         </div>
-        <div className="flex-1 flex items-start md:justify-end gap-20">
-            <div>
-                <h2 className="font-semibold mb-5 text-gray-800">Company</h2>
-                <ul className="text-sm space-y-2">
-                    <li><a href="#">Home</a></li>
-                    <li><a href="#">About us</a></li>
-                    <li><a href="#">Contact us</a></li>
-                    <li><a href="#">Privacy policy</a></li>
-                </ul>
-            </div>
-            <div>
-                <h2 className="font-semibold text-gray-800 mb-5">Subscribe to our newsletter</h2>
-                <div className="text-sm space-y-2">
-                    <p>The latest news, articles, and resources, sent to your inbox weekly.</p>
-                    <div className="flex items-center gap-2 pt-4">
-                        <input className="border border-gray-500/30 placeholder-gray-500 focus:ring-2 ring-indigo-600 outline-none w-full max-w-64 h-9 rounded px-2" type="email" placeholder="Enter your email" />
-                        <button className="bg-primary w-24 h-9 text-white rounded cursor-pointer">Subscribe</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <p className="pt-4 text-center text-xs md:text-sm pb-5">
-        Copyright 2025 © Black Hawks. All Right Reserved.
-    </p>
-</footer>
-  )
-}
 
-export default Footer
+        {/* Links & Newsletter */}
+        <div className="flex-1 flex flex-col sm:flex-row items-start md:justify-end gap-12 sm:gap-20">
+          {/* Company Links */}
+          <div>
+            <h2 className="font-semibold mb-5 text-gray-800 text-base">
+              Company
+            </h2>
+            <ul className="text-sm space-y-2">
+              <li>
+                <a href="#" className="hover:text-primary transition-colors">
+                  Home
+                </a>
+              </li>
+              <li>
+                <a href="#" className="hover:text-primary transition-colors">
+                  About Us
+                </a>
+              </li>
+              <li>
+                <a href="#" className="hover:text-primary transition-colors">
+                  Contact Us
+                </a>
+              </li>
+              <li>
+                <a href="#" className="hover:text-primary transition-colors">
+                  Privacy Policy
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Newsletter */}
+          <div>
+            <h2 className="font-semibold text-gray-800 mb-5">
+              Subscribe to our newsletter
+            </h2>
+            <div className="text-sm space-y-3 max-w-xs">
+              <p>
+                Join our community and get fresh AI tips, inspiration, and
+                updates delivered right to your inbox.
+              </p>
+              <div className="flex items-center gap-2 pt-2">
+                <input
+                  className="border border-gray-300 placeholder-gray-500 focus:ring-2 focus:ring-primary outline-none w-full h-10 rounded-lg px-3 bg-white/70 backdrop-blur-sm"
+                  type="email"
+                  placeholder="Enter your email"
+                />
+                <button className="bg-gradient-to-r from-primary to-pink-500 w-28 h-10 text-white rounded-lg hover:shadow-lg hover:scale-105 transition-all duration-200">
+                  Subscribe
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {/* Bottom Text */}
+      <p className="pt-6 text-center text-xs md:text-sm text-gray-500">
+        © 2026 MindPromptAI. All Rights Reserved.
+      </p>
+    </footer>
+  );
+};
+
+export default Footer;

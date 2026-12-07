@@ -1,28 +1,21 @@
-import { clerkClient, requireAuth } from "@clerk/express";
+import { clerkClient } from "@clerk/express";
 
-// Middleware to check userId and hasPremiumPlan
 export const auth = async (req, res, next) => {
   try {
-    // `requireAuth` ensures user is authenticated
-    const { userId } = req.auth;  
+    const { userId, has } = req.auth();
 
     if (!userId) {
       return res.status(401).json({ success: false, message: "Unauthorized" });
     }
 
-    // Fetch user details from Clerk
+    const hasPremiumPlan = await has({ plan: "premium" });
     const user = await clerkClient.users.getUser(userId);
 
-    // Check premium plan from private metadata
-    const hasPremiumPlan = user.privateMetadata?.plan === "premium";
-
-    if (!hasPremiumPlan && user.privateMetadata?.free_usage) {
+    if (!hasPremiumPlan && user.privateMetadata.free_usage) {
       req.free_usage = user.privateMetadata.free_usage;
     } else {
-      // Reset free usage if premium OR no usage left
-      await clerkClient.users.updateUserMetadata(userId, {
+      await clerkClient.users.updateUser(userId, {
         privateMetadata: {
-          ...user.privateMetadata,
           free_usage: 0,
         },
       });
@@ -30,9 +23,13 @@ export const auth = async (req, res, next) => {
     }
 
     req.plan = hasPremiumPlan ? "premium" : "free";
-
     next();
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error("Auth middleware error:", error);
+    return res
+      .status(500)
+      .json({ success: false, message: error.message || "Auth failed" });
   }
 };
+
+

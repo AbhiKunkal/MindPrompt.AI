@@ -1,31 +1,64 @@
-import React from 'react'
-import { AiToolsData } from '../assets/assets'
-import { useNavigate } from 'react-router-dom'
-import { useUser } from '@clerk/clerk-react'
+import React from "react";
+import { AiToolsData } from "../assets/assets";
+import { useNavigate } from "react-router-dom";
+import { useUser } from "@clerk/clerk-react";
 
 const AiTools = () => {
-
-    const navigate = useNavigate()
-    const {user} = useUser()
+  const navigate = useNavigate();
+  const { user } = useUser();
 
   return (
-    <div className='px-4 sm:px-20 xl:px-32 my-24'>
-      <div className='text-center'>
-        <h2 className='text-slate-700 text-[42px] font-semibold'>Powerful AI Tools</h2>
-        <p className='text-gray-500 max-w-lg mx-auto'>Everything you need to create, enhance, and optimize your content with cutting-edge AI technology.</p>
+    <section className="relative px-4 sm:px-20 xl:px-32 py-24 overflow-hidden">
+      {/* Matching Hero-style background */}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-white via-indigo-50/30 to-white overflow-hidden rounded-xl" >
+        <div className="absolute top-0 left-0 w-[220px] h-[220px] bg-primary/10 rounded-full blur-3xl opacity-40" />
+        <div className="absolute bottom-0 right-0 w-[260px] h-[260px] bg-pink-300/10 rounded-full blur-3xl opacity-40" />
       </div>
 
-      <div className='flex flex-wrap mt-10 justify-center'>
-        {AiToolsData.map((tool, index)=>(
-            <div key={index} className='p-8 m-4 max-w-xs rounded-lg bg-[#FDFDFE] shadow-lg border border-gray-100 hover:-translate-y-1 transition-all duration-300 cursor-pointer' onClick={()=> user && navigate(tool.path)}>
-                <tool.Icon className='w-12 h-12 p-3 text-white rounded-xl' style={{background: `linear-gradient(to bottom, ${tool.bg.from}, ${tool.bg.to})`}}/>
-                <h3 className='mt-6 mb-3 text-lg font-semibold'>{tool.title}</h3>
-                <p className='text-gray-400 text-sm max-w-[95%]'>{tool.description}</p>
+      {/* Title */}
+      <div className="text-center max-w-2xl mx-auto">
+        <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-primary to-pink-500 bg-clip-text text-transparent">
+          Powerful AI Tools
+        </h2>
+        <p className="text-gray-600 mt-4 text-base sm:text-lg">
+          Everything you need to create, enhance, and optimize your content with
+          cutting-edge AI technology.
+        </p>
+      </div>
+
+      {/* Cards - matching hero feel */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 mt-16">
+        {AiToolsData.map((tool, index) => (
+          <div
+            key={index}
+            className="p-8 rounded-2xl bg-white/70 shadow-md border border-gray-100 hover:border-primary/30
+            hover:shadow-lg hover:-translate-y-1 transition-all duration-300 cursor-pointer group"
+            onClick={() => user && navigate(tool.path)}
+          >
+            {/* Icon - same rounded style as hero buttons */}
+            <div
+              className="w-14 h-14 flex items-center justify-center rounded-xl shadow-sm group-hover:scale-105 transition-all duration-300"
+              style={{
+                background: `linear-gradient(to bottom, ${tool.bg.from}, ${tool.bg.to})`,
+              }}
+            >
+              <tool.Icon className="w-7 h-7 text-white" />
             </div>
+
+            {/* Title */}
+            <h3 className="mt-6 text-lg font-semibold text-slate-900 group-hover:text-primary transition-colors">
+              {tool.title}
+            </h3>
+
+            {/* Description */}
+            <p className="text-gray-600 text-sm mt-2 leading-relaxed">
+              {tool.description}
+            </p>
+          </div>
         ))}
       </div>
-    </div>
-  )
-}
+    </section>
+  );
+};
 
-export default AiTools
+export default AiTools;

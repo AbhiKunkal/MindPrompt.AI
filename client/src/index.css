@@ -6,13 +6,17 @@
 }
 
 @theme{
-  --color-primary: #5044E5;
+  --color-primary: #111827;
+}
+html, body {
+  overflow-x: hidden;
 }
 
 .reset-tw, .reset-tw *{
   all: revert !important;
 }
 
-.cl-drawerRoot{
-  z-index: 10;
+.cl-drawerRoot {
+  z-index: 9999 !important;
+  position: relative;       
 }

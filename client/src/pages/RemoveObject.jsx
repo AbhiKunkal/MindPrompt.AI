@@ -1,102 +1,130 @@
-import { Scissors, Sparkles } from 'lucide-react'
-import React, { useState } from 'react'
-import axios from 'axios'
-import { useAuth } from '@clerk/clerk-react';
-import toast from 'react-hot-toast';
+import { Scissors, Sparkles } from "lucide-react";
+import React, { useState } from "react";
+import axios from "axios";
+import { useAuth } from "@clerk/clerk-react";
+import toast from "react-hot-toast";
 
 axios.defaults.baseURL = import.meta.env.VITE_BASE_URL;
 
 const RemoveObject = () => {
+  const [input, setInput] = useState("");
+  const [object, setObject] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [content, setContent] = useState("");
 
-  const [input, setInput] = useState('')
-  const [object, setObject] = useState('')
+  const { getToken } = useAuth();
+  
+  const onSubmitHandler = async (e) => {
+    e.preventDefault();
+    setLoading(true);
 
-  const [loading, setLoading] = useState(false)
-  const [content, setContent] = useState('')
+    if (object.split(" ").length > 1) {
+      return toast("Please enter only one object name");
+    }
 
-  const {getToken} = useAuth()
-      
-    const onSubmitHandler = async (e)=>{
-          e.preventDefault();
-          try {
-            setLoading(true)
+    const formData = new FormData();
+    formData.append("image", input);
+    formData.append("object", object);
 
-            if(object.split(' ').length > 1){
-              return toast('Please enter only one object name')
-            }
+    try {
+      const { data } = await axios.post("/api/ai/remove-image-object", formData, {
+        headers: {
+          Authorization: `Bearer ${await getToken()}`}});
 
-              const formData = new FormData()
-              formData.append('image', input)
-              formData.append('object', object)
-
-              const { data } = await axios.post('/api/ai/remove-image-object',formData, {headers: {Authorization: `Bearer ${await getToken()}`}})
-
-            if (data.success) {
-              setContent(data.content)
-            }else{
-              toast.error(data.message)
-            }
-          } catch (error) {
-            toast.error(error.message)
-          }
-          setLoading(false)
-        }
+      if (data.success) {
+        setContent(data.content);
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-    <div className='h-full overflow-y-scroll p-6 flex items-start flex-wrap gap-4 text-slate-700'>
-      {/* left col */}
-      <form onSubmit={onSubmitHandler} className='w-full max-w-lg p-4 bg-white rounded-lg border border-gray-200'>
-
-          <div className='flex items-center gap-3'>
-            <Sparkles className='w-6 text-[#4A7AFF]'/>
-            <h1 className='text-xl font-semibold'>Object Removal</h1>
+    <div className="h-full p-6 bg-gradient-to-br from-emerald-50 via-teal-50 to-lime-50 text-slate-700">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-full">
+        {/* Left Panel */}
+        <form
+          onSubmit={onSubmitHandler}
+          className="flex flex-col p-6 bg-white rounded-2xl border border-gray-200 shadow-lg hover:shadow-xl transition-all duration-300"
+        >
+          <div className="flex items-center gap-3 mb-6">
+            <Sparkles className="w-6 h-6 text-pink-500" />
+            <h1 className="text-xl font-semibold text-pink-600">
+              Object Removal
+            </h1>
           </div>
 
-          <p className='mt-6 text-sm font-medium'>Upload image</p>
+          <label className="text-sm font-medium text-slate-700 mb-1">
+            Upload Image
+          </label>
 
-          <input onChange={(e)=>setInput(e.target.files[0])} type="file" accept='image/*' className='w-full p-2 px-3 mt-2 outline-none text-sm rounded-md border border-gray-300 text-gray-600' required/>
+          <input
+            onChange={(e) => setInput(e.target.files[0])}
+            type="file"
+            accept="image/*"
+            className="w-full p-3 text-sm rounded-xl border border-gray-300 text-gray-600 focus:ring-2 focus:ring-pink-400 focus:border-pink-400 outline-none transition"
+            required
+          />
+          <p className="mt-4 text-xs text-gray-500">
+            Supported formats: JPG, PNG. Upload an image to remove an object.
+          </p>
 
-          <p className='mt-6 text-sm font-medium'>Describe object name to remove</p>
+          <textarea
+            onChange={(e) => setObject(e.target.value)}
+            value={object}
+            rows={4}
+            className="w-full p-3 mt-4 outline-none text-sm rounded-xl border border-gray-300 focus:ring-2 focus:ring-pink-400 focus:border-pink-400 transition"
+            placeholder="e.g., watch or spoon (only one object)"
+            required
+          />
 
-          <textarea onChange={(e)=>setObject(e.target.value)} value={object} rows={4} className='w-full p-2 px-3 mt-2 outline-none text-sm rounded-md border border-gray-300' placeholder='e.g., watch or spoon , Only single object name' required/>
-          
-          <button disabled={loading} className='w-full flex justify-center items-center gap-2 bg-gradient-to-r from-[#417DF6] to-[#8E37EB] text-white px-4 py-2 mt-6 text-sm rounded-lg cursor-pointer'>
-            {
-              loading ? <span className='w-4 h-4 my-1 rounded-full border-2 border-t-transparent animate-spin'></span>
-              : <Scissors className='w-5'/>
-            }
-            
-            Remove object
+          <button
+            disabled={loading}
+            className="w-full flex justify-center items-center gap-2 mt-8 py-3 text-sm font-medium text-white rounded-xl bg-gradient-to-r from-pink-500 to-orange-500 hover:opacity-90 transition"
+          >
+            {loading ? (
+              <span className="w-5 h-5 border-2 border-t-transparent border-white rounded-full animate-spin"></span>
+            ) : (
+              <Scissors className="w-5 h-5" />
+            )}
+            Remove Object
           </button>
-      </form>
-      {/* Right col */}
-      <div className='w-full max-w-lg p-4 bg-white rounded-lg flex flex-col border border-gray-200 min-h-96'>
+        </form>
 
-            <div className='flex items-center gap-3'>
-              <Scissors className='w-5 h-5 text-[#4A7AFF]' />
-              <h1 className='text-xl font-semibold'>Processed Image</h1>
-            </div>
+        {/* Right Panel */}
+        <div className="flex flex-col p-6 bg-white rounded-2xl border border-gray-200 shadow-lg hover:shadow-xl transition-all duration-300 h-full">
+          <div className="flex items-center gap-3 mb-6">
+            <Scissors className="w-5 h-5 text-pink-500" />
+            <h1 className="text-xl font-semibold text-pink-600">
+              Processed Image
+            </h1>
+          </div>
 
-            {
-              !content ? 
-              (
-              <div className='flex-1 flex justify-center items-center'>
-              <div className='text-sm flex flex-col items-center gap-5 text-gray-400'>
-                <Scissors className='w-9 h-9' />
-                <p>Upload an image and click "Remove Object" to get started</p>
-              </div>
+          {!content ? (
+            <div className="flex-1 flex flex-col justify-center items-center text-gray-400 text-center">
+              <Scissors className="w-10 h-10 mb-3 text-gray-400" />
+              <p className="text-sm max-w-sm">
+                Upload an image and remove an object to see the processed
+                result.
+              </p>
             </div>
-            )
-              :
-              (
-                <img src={content} alt="image" className='mt-3 w-full h-full '/>
-              )
-            }
-            
+          ) : (
+            <div className="flex-1 overflow-y-auto pr-2 text-sm text-slate-700">
+              <img
+                src={content}
+                alt="Generated Image"
+                className="max-w-full rounded-lg shadow-md"
+              />
+            </div>
+          )}
+        </div>
       </div>
     </div>
-   
-  )
-}
+  );
+};
 
-export default RemoveObject
+export default RemoveObject;
