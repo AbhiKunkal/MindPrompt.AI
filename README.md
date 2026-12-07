@@ -1,149 +1,175 @@
 # MindPrompt.AI
 
-🚀 **MindPrompt.AI** is a full-stack AI SaaS application built with the **PERN stack** (PostgreSQL, Express, React, Node.js) and integrated with multiple AI-powered tools.  
-The platform supports subscription billing, user authentication, and real-time AI services — all deployed on **Vercel** for scalability.
+A full-stack AI toolkit for students and job seekers: write articles and blog titles, generate and edit images, and prepare for placements with resume review, cover letters and interview questions. Used by 20+ students.
+
+**Live demo:** https://mind-prompt-ai.vercel.app
+
+Built with the PERN stack (PostgreSQL, Express, React, Node.js), Clerk for auth and billing, and Google Gemini, ClipDrop and Cloudinary for the AI features.
 
 ---
 
-## ✨ Features
-- 📝 **AI Writing Tools** – Article generator, blog title creator  
-- 🎨 **AI Image Tools** – Image generator, background remover, object remover  
-- 📄 **AI Document Tools** – Résumé analyzer with detailed feedback  
-- 👤 **User Management** – Authentication, profile management, subscription billing  
-- 🌍 **Community** – Publish and explore public creations with likes/dislikes  
-- 📦 **Modern Stack** – React + Tailwind frontend, Express backend, Neon (serverless PostgreSQL)  
-- ☁️ **Deployment** – Frontend + backend deployed seamlessly on Vercel  
+## Features
+
+| Tool | What it does | Powered by | Plan |
+|---|---|---|---|
+| Write Article | Article on any topic, short / medium / long | Gemini | Free (10 uses) |
+| Blog Titles | Title ideas for a keyword and category | Gemini | Free (10 uses) |
+| Generate Images | Text-to-image, with styles, optional publish to Community | ClipDrop + Cloudinary | Premium |
+| Remove Background | Removes the background from a photo | Cloudinary | Premium |
+| Remove Object | Removes a named object from a photo | Cloudinary generative remove | Premium |
+| Review Resume | Detailed review of a PDF resume for a target role | pdf-parse + Gemini | Premium |
+| Cover Letter | Cover letter from resume + company + job description | pdf-parse + Gemini | Premium |
+| Interview Questions | Technical questions based on your own resume | pdf-parse + Gemini | Premium |
+| HR Questions | HR / behavioural questions based on your resume | pdf-parse + Gemini | Premium |
+| Community | Browse and like published images | PostgreSQL | All users |
+| Dashboard | Your past creations and current plan | PostgreSQL + Clerk | All users |
 
 ---
 
-## 🏗️ Tech Stack
-**Frontend:** React, Vite, Tailwind CSS, React Router, Axios, React Hot Toast, React Markdown, Lucide Icons  
-**Backend:** Node.js, Express, Multer, Cloudinary SDK, Axios, Neon (PostgreSQL), PDF-Parse  
-**Authentication & Billing:** Clerk/Color platform (sign-in, plans, impersonation)  
-**AI Integrations:** Google Gemini API, ClipDrop API, Cloudinary transformations  
-**Deployment:** Vercel (Frontend + Backend)  
+## How it works
 
----
-
-## 📂 Project Structure
+```
+React (client)  ──Axios + Clerk token──▶  Express (server)
+                                            │
+                                 requireAuth() + auth middleware
+                                 (who is the user, free or premium,
+                                  how many free uses are left)
+                                            │
+                                       controller
+                                 ├─ Gemini / ClipDrop / Cloudinary
+                                 ├─ save result in Neon PostgreSQL
+                                 └─ update free-usage count in Clerk
+                                            │
+                              JSON { success, content | message }
 ```
 
-MindPrompt.AI/
-│── client/            # Frontend (React + Vite + Tailwind)
-│   ├── src/
-│   │   ├── assets/    # Static assets
-│   │   ├── components # Reusable components (Navbar, Footer, Hero, etc.)
-│   │   ├── pages/     # Application pages (Home, About, Tools, etc.)
-│   │   └── ...
-│   └── vite.config.js
-│
-│── server/            # Backend (Node.js + Express)
-│   ├── routes/        # API routes
-│   ├── controllers/   # Business logic for AI tools
-│   ├── middlewares/   # Auth & plan checks
-│   ├── models/        # Database models (PostgreSQL via Neon)
-│   └── server.js
-│
-│── .gitignore
-│── package.json
-│── README.md
-
-````
+- **Auth & plans:** Clerk handles sign-in. A user is premium if they have the Clerk Billing `premium` plan, or if `publicMetadata.plan = "premium"` is set on their Clerk user (used for admin/demo accounts).
+- **Free limit:** free users get 10 text generations. The count lives in Clerk private metadata and is checked on the server, so it cannot be bypassed from the browser.
+- **API keys** stay on the server only.
+- **Errors:** every endpoint returns `{ success: false, message }` with the real cause, and the client shows it in a toast.
+- **Model:** the Gemini model is set by `GEMINI_MODEL` (default `gemini-3.8-flash`), so a model retirement only needs an env change.
 
 ---
 
-## ⚙️ Installation & Setup
+## Tech stack
 
-### 1. Clone the repository
+- **Frontend:** React 19, Vite, Tailwind CSS 4, React Router, Axios, React Markdown, React Hot Toast, Lucide icons
+- **Backend:** Node.js, Express 5, Multer, pdf-parse, OpenAI SDK (pointed at Gemini's OpenAI-compatible endpoint)
+- **Database:** Neon serverless PostgreSQL
+- **Auth & billing:** Clerk
+- **AI & media:** Google Gemini, ClipDrop, Cloudinary
+- **Deployment:** Vercel (client and server as two projects)
+
+---
+
+## Project structure
+
+```
+MindPrompt.AI/
+├── client/                 React + Vite frontend
+│   └── src/
+│       ├── components/     Navbar, Hero, Sidebar, AiTools, Testimonials, Plan, Footer…
+│       ├── pages/          One page per tool + Home, Dashboard, Community, Layout
+│       └── assets/
+└── server/                 Express backend
+    ├── configs/            Neon DB, Cloudinary, Multer
+    ├── middlewares/auth.js Plan + free-usage check
+    ├── controllers/        aiController.js (all AI tools), userController.js
+    ├── routes/             /api/ai/*, /api/user/*
+    └── server.js
+```
+
+---
+
+## Running locally
+
+### 1. Clone and install
+
 ```bash
 git clone https://github.com/AbhiKunkal/MindPrompt.AI.git
 cd MindPrompt.AI
-````
+cd server && npm install
+cd ../client && npm install
+```
 
-### 2. Install dependencies
+### 2. Environment variables
 
-**Client (React frontend):**
+`server/.env`
+
+```
+DATABASE_URL=            # Neon connection string
+CLERK_PUBLISHABLE_KEY=
+CLERK_SECRET_KEY=
+GEMINI_API_KEY=
+GEMINI_MODEL=            # optional, defaults to gemini-3.8-flash
+CLIPDROP_API_KEY=
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+```
+
+`client/.env`
+
+```
+VITE_CLERK_PUBLISHABLE_KEY=   # same Clerk app as the server
+VITE_BASE_URL=http://localhost:3000
+```
+
+### 3. Database table
+
+Run once in the Neon SQL editor:
+
+```sql
+CREATE TABLE creations (
+  id SERIAL PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  prompt TEXT NOT NULL,
+  content TEXT NOT NULL,
+  type TEXT NOT NULL,
+  publish BOOLEAN DEFAULT FALSE,
+  likes TEXT[] DEFAULT '{}',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### 4. Start
 
 ```bash
-cd client
-npm install
+# terminal 1
+cd server && npm run server     # http://localhost:3000
+
+# terminal 2
+cd client && npm run dev        # http://localhost:5173
 ```
 
-**Server (Node.js backend):**
+### 5. Premium access for testing
 
-```bash
-cd ../server
-npm install
+In the Clerk dashboard → Users → your user → Metadata → **Public**, set:
+
+```json
+{ "plan": "premium" }
 ```
 
-### 3. Environment Variables
-
-Create a `.env` file in **server/** and add:
-
-```
-DATABASE_URL=your_neon_postgres_url
-CLOUDINARY_URL=your_cloudinary_url
-GEMINI_API_KEY=your_google_gemini_api_key
-CLERK_SECRET_KEY=your_clerk_or_color_key
-```
-
-For client (**client/.env**):
-
-```
-VITE_API_URL=http://localhost:5000
-```
-
-### 4. Run the project locally
-
-**Backend (Express server):**
-
-```bash
-cd server
-npm run dev
-```
-
-**Frontend (React app):**
-
-```bash
-cd client
-npm run dev
-```
+Sign out and back in. Or create a `premium` plan in Clerk Billing and subscribe.
 
 ---
 
-## 🚀 Deployment
+## Deployment (Vercel)
 
-The app is fully deployed on **Vercel**:
-
-🌐 **Frontend:** [https://your-frontend.vercel.app](https://your-frontend.vercel.app)
-🔗 **Backend:** [https://your-backend.vercel.app](https://your-backend.vercel.app)
+Deploy `server/` and `client/` as two separate Vercel projects (Root Directory = `server` / `client`), add the environment variables above to each, and set the client's `VITE_BASE_URL` to the server's URL. Pushes to `main` redeploy both.
 
 ---
 
-## 📸 Screenshots (to add later)
+## What I'd add next
 
-* Home Page
-* AI Article Generator
-* AI Image Tool
-* Résumé Analyzer
-
----
-
-## 🛠️ Future Enhancements
-
-* More AI tools (video, audio)
-* Team/organization workspaces
-* Advanced analytics dashboard
-* Stripe billing (alternative to Color)
+- Streaming responses so long articles appear as they are generated
+- Rate limiting per user
+- Tests for the controllers and auth middleware
+- Usage analytics on the dashboard
 
 ---
 
-## 📜 License
+## License
 
-This project is licensed under the **MIT License**.
-
-```
-
-
-
-
+MIT
