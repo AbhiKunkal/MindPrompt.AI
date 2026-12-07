@@ -11,11 +11,11 @@ const AI = new OpenAI({
   baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
 });
 
-// gemini-2.0-flash was retired by Google (calls returned "404 status code (no body)").
+// gemini-2.0-flash was shut down and 2.5 is limited to existing users (both returned "404 status code (no body)").
 // Model is configurable so a future retirement only needs an env change.
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
-// Gemini 2.5 models spend part of max_tokens on internal "thinking", so the old
+// Newer Gemini models spend part of max_tokens on internal "thinking", so the old
 // limits produced cut-off or empty answers. Give every call generous headroom.
 const tokens = (n) => Math.max(Number(n) || 0, 0) * 2 + 2048;
 
