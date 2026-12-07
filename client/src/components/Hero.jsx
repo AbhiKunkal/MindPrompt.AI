@@ -1,4 +1,5 @@
 import React from "react";
+import { Users } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { assets } from "../assets/assets";
 
@@ -35,9 +36,11 @@ const Hero = () => {
 
         {/* Trusted By */}
         <div className="flex items-center gap-4 mt-6 justify-center md:justify-start">
-          <img src={assets.user_group} alt="Users" className="h-8 w-auto" />
+          <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
+            <Users className="w-4 h-4 text-gray-600" />
+          </div>
           <span className="px-4 py-1 bg-gray-100 rounded-full text-gray-700 text-sm font-medium">
-            Trusted by 10k+ creators
+            Used by 20+ students
           </span>
         </div>
       </div>

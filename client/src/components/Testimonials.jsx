@@ -1,32 +1,30 @@
 import { assets } from "../assets/assets";
+import { FileSearch, MessagesSquare, PenLine } from "lucide-react";
 
 const Testimonial = () => {
-  const dummyTestimonialData = [
+  const testimonials = [
     {
-      image:
-        "https://images.unsplash.com/photo-1633332755192-727a05c4013d?q=80&w=200",
-      name: "John Doe",
-      title: "Marketing Director, TechCorp",
+      icon: FileSearch,
+      name: "Apurv",
+      title: "B.Tech student · Resume Review",
       content:
-        "Using ContentAI feels like having a full creative team in my pocket. The ideas, the writing, the polish — it’s all next-level.",
-      rating: 4,
-    },
-    {
-      image:
-        "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=200",
-      name: "Jane Smith",
-      title: "Content Creator, TechCorp",
-      content:
-        "I can go from concept to publish-ready content in minutes, not days. It’s become my go-to tool for everything I create.",
+        "Ran my resume through it the night before a placement test. It caught that half my project points had no numbers in them. Fixed those, and the interviewer actually asked about one.",
       rating: 5,
     },
     {
-      image:
-        "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=200&h=200&auto=format&fit=crop",
-      name: "David Lee",
-      title: "Content Writer, TechCorp",
+      icon: MessagesSquare,
+      name: "Aditya",
+      title: "B.Tech student · Interview & HR Questions",
       content:
-        "What impresses me most is how natural and engaging the AI’s writing feels. My workflow has never been this smooth.",
+        "Uploaded my resume and got questions about my own projects, not the generic \"tell me about yourself\" list. Practised those for two evenings. A couple came up almost word for word.",
+      rating: 5,
+    },
+    {
+      icon: PenLine,
+      name: "Himanshu",
+      title: "B.Tech student · Write Article",
+      content:
+        "Mostly use it for the first draft of assignments and club write-ups. I still rewrite a lot, but starting from something beats a blank page at 1 AM.",
       rating: 4,
     },
   ];
@@ -42,17 +40,17 @@ const Testimonial = () => {
       {/* Section header */}
       <div className="text-center max-w-2xl mx-auto">
         <h2 className="text-4xl sm:text-5xl font-extrabold bg-gradient-to-r from-primary to-pink-500 bg-clip-text text-transparent">
-          Loved by Creators
+          What Students Say
         </h2>
         <p className="text-gray-600 mt-4 text-base sm:text-lg">
-          Hear directly from the creators, marketers, and innovators who’ve
-          transformed their work with ContentAI.
+          A few early users on how they use MindPromptAI for placements,
+          interviews and college work.
         </p>
       </div>
 
       {/* Testimonials */}
       <div className="mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-        {dummyTestimonialData.map((testimonial, index) => (
+        {testimonials.map((testimonial, index) => (
           <div
             key={index}
             className="p-8 rounded-2xl bg-white/70 shadow-md border border-gray-100 hover:shadow-lg hover:border-primary/20 
@@ -85,11 +83,9 @@ const Testimonial = () => {
 
             {/* Reviewer info */}
             <div className="flex items-center gap-4">
-              <img
-                src={testimonial.image}
-                className="w-12 h-12 object-cover rounded-full border border-gray-200"
-                alt={testimonial.name}
-              />
+              <div className="w-12 h-12 rounded-full border border-gray-200 bg-gradient-to-br from-primary/10 to-pink-500/10 flex items-center justify-center">
+                <testimonial.icon className="w-5 h-5 text-primary" />
+              </div>
               <div className="text-sm text-gray-700">
                 <h3 className="font-semibold">{testimonial.name}</h3>
                 <p className="text-xs text-gray-500">{testimonial.title}</p>
